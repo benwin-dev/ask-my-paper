@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+```md
+# Next.js UI for Costco RAG (Python backend)
 
-## Getting Started
 
-First, run the development server:
+This app provides a simple UI to query your local Costco RAG built in Python. It calls your `query_costco_rag.py` via a Next.js API route and returns JSON (answer + sources).
 
+
+## Prereqs
+- Node 18+
+- Python 3.10+ with your venv already set up
+- Chroma DB already populated (run your `index_costco.py` once)
+- Ollama daemon running locally (e.g., `ollama serve`) and your model pulled
+
+
+## 1) Add a JSON flag to your Python script (minimal patch)
+Ensure your `query_costco_rag.py` can output **pure JSON** so the API can parse it.
+
+
+<See the `query_costco_rag.py` patch below>
+
+
+## 2) Install and run Next.js
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx create-next-app@latest my-rag-ui --typescript --app --eslint
+cd my-rag-ui
+# Optional styling with Tailwind
+npm install -D tailwindcss postcss autoprefixer
+npx tailwindcss init -p
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Edit `tailwind.config.ts` content paths to include `./app/**/*` and `./components/**/*`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Learn More
+Add the files from this repo into your project.
 
-To learn more about Next.js, take a look at the following resources:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 3) Environment variables (optional)
+If `python` isn’t on PATH, set a full path:
+```
+# .env.local
+PYTHON_BIN=/Users/you/path/to/venv/bin/python
+MODEL_TAG=llama3.1:8b-instruct
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## 4) Start servers
+```bash
+# terminal 1: Next.js
+npm run dev
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# terminal 2: (optional) ensure Ollama is up
+ollama serve
+
+
+# terminal 3: (optional) re-index if needed
+python index_costco.py
+```
+
+
+## 5) Use the UI
+Open http://localhost:3000, ask a question (e.g., "Where was the first warehouse?").
+```
